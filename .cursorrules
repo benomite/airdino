@@ -1,0 +1,101 @@
+# Airdino - Airtable Interface Extension Rules
+
+## 🎯 Project Overview
+
+Airdino is an Airtable Interface Extension that implements a Dino Game (Chrome T-Rex game clone) with score tracking and leaderboards. Players can play the game, save their scores to a linked Airtable table, and view top scores.
+
+## 📁 Project Structure
+
+```
+airdino/
+├── block.json              # Airtable extension configuration
+├── package.json            # Dependencies and scripts
+├── tailwind.config.js      # Tailwind CSS configuration
+├── eslint.config.mjs       # ESLint configuration
+├── frontend/
+│   ├── index.js           # Main entry point
+│   ├── DinoGame.js        # Game component with Airtable integration
+│   ├── imageData.js       # Base64 encoded game sprites
+│   ├── style.css          # Tailwind CSS imports
+│   └── images/            # Original PNG sprites (for reference)
+└── .cursorrules           # This file
+```
+
+## 🚀 Key Features
+
+- **Dino Game**: Classic side-scrolling runner game
+- **Score Tracking**: Saves scores to Airtable table
+- **Leaderboards**: Displays top 7 days and all-time scores
+- **Player Names**: Prompts for player name after game ends
+- **Progressive Difficulty**: Game speed increases with score
+- **Variable Jump**: Jump height depends on spacebar hold duration
+- **Double Cacti**: Randomly spawns larger obstacles for bonus points
+
+## 🔧 Technical Details
+
+### Airtable Integration
+
+- **Hooks Used**: `useBase`, `useRecords` from `@airtable/blocks/interface/ui`
+- **Table Access**: `base.tables[0]` - first available table
+- **Field Detection**: Automatically finds fields by name patterns:
+  - Score: "score", "points", "point"
+  - Date: date type fields or names containing "date"/"time"
+  - Player: "user", "player", "name"
+- **Permissions**: Checks `table.hasPermissionToCreateRecords()` before saving
+
+### Game Mechanics
+
+- **Canvas Rendering**: HTML5 Canvas for game graphics
+- **Image Loading**: Base64 data URLs (required for Airtable extensions)
+- **Game Loop**: `requestAnimationFrame` for smooth animation
+- **Collision Detection**: Rectangle-based collision
+- **Speed Scaling**: `gameSpeed = 5 + Math.floor(score / 50) * 0.5` (max 18)
+- **Cactus Spawning**: Dynamic interval based on game speed
+
+### React Hooks
+
+- `useState`: Game state, scores, form visibility
+- `useRef`: Canvas reference, game data object
+- `useEffect`: Game initialization, event listeners
+- `useCallback`: Memoized functions for Airtable operations
+
+## ⚠️ Critical Rules
+
+### React Import
+
+**CRITICAL**: The `import React from "react"` statement is REQUIRED in Airtable extensions, even if React is not directly used in the code. Removing it will cause the extension to crash.
+
+### Image Assets
+
+- Images are stored as base64 data URLs in `imageData.js`
+- Original PNG files are kept in `frontend/images/` for reference
+- Airtable extensions cannot serve static PNG files directly (returns 406)
+
+### Field Requirements
+
+The linked Airtable table should have:
+- A **Score** field (number type) - names: "Score", "Points", "Point"
+- A **Date** field (date type) - names: "Date", "Time"
+- A **Player** field (single line text) - names: "User", "Player", "Name"
+
+## 🔍 Common Issues & Solutions
+
+### Permission Errors
+
+**Problem**: "No permission to create records in this table"
+
+**Solution**:
+1. Go to Airtable Interface settings
+2. Select the Airdino extension
+3. Verify it's linked to the correct table
+4. Enable write permissions for the extension
+5. Ensure user has 'Editor' or 'Creator' permissions on the table
+
+## 📝 Code Style
+
+- Use functional React components
+- Prefer `useCallback` for functions passed as props or in dependencies
+- Use `useRef` for mutable values that don't trigger re-renders
+- Keep game logic in `gameDataRef` to avoid unnecessary re-renders
+- Use descriptive variable names in French for UI elements
+
